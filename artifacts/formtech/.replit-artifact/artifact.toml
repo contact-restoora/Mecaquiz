@@ -1,0 +1,31 @@
+kind = "web"
+previewPath = "/"
+title = "FormTech Industrie"
+version = "1.0.0"
+id = "artifacts/formtech"
+router = "path"
+
+[[integratedSkills]]
+name = "react-vite"
+version = "1.0.0"
+
+[[services]]
+name = "web"
+paths = [ "/" ]
+localPort = 18350
+
+[services.development]
+run = "pnpm --filter @workspace/formtech run dev"
+
+[services.production]
+build = [ "pnpm", "--filter", "@workspace/formtech", "run", "build" ]
+publicDir = "artifacts/formtech/dist/public"
+serve = "static"
+
+[[services.production.rewrites]]
+from = "/*"
+to = "/index.html"
+
+[services.env]
+PORT = "18350"
+BASE_PATH = "/"

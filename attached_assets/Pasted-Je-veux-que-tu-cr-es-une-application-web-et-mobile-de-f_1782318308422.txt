@@ -1,0 +1,102 @@
+Je veux que tu crées une application web et mobile de formation en maintenance mécanique industrielle extrêmement complète, pensée avant tout pour un technicien de maintenance travaillant dans un environnement industriel lourd. L’objectif n’est pas de créer une simple application de quiz ou un cours numérique, mais une véritable plateforme de formation capable d’accompagner un technicien pendant plusieurs années et de lui faire acquérir des connaissances pratiques, concrètes et directement utilisables sur le terrain.
+
+L’application doit être entièrement en français et conçue en priorité pour une utilisation sur smartphone, tout en restant parfaitement fonctionnelle sur ordinateur. L’interface doit être moderne, professionnelle, fluide, sombre, avec une identité visuelle inspirée des logiciels industriels utilisés en usine. Les couleurs doivent être sobres (gris acier, bleu industriel, noir, blanc) et la navigation doit être rapide et intuitive.
+
+Le but principal de l’application est de permettre à l’utilisateur d’apprendre, réviser, diagnostiquer des pannes et développer une logique de maintenance industrielle réaliste.
+
+L’application doit être organisée autour de trois modules principaux : APPRENDRE, QUIZ et MODE PANNE.
+
+Le module APPRENDRE doit constituer une immense base de connaissances structurée sous forme d’arborescence. Cette arborescence ne doit pas être limitée à trois niveaux. Elle doit être totalement évolutive afin de permettre l’ajout de nouvelles catégories, sous-catégories et sous-sous-catégories à l’infini.
+
+Les principales catégories doivent inclure au minimum :
+
+MÉCANIQUE :
+Fixations, Vis, Écrous, Rondelles, Circlips, Goupilles, Clavettes, Filetages, Taraudages, Roulements, Paliers, Arbres, Arbres cannelés, Accouplements, Réducteurs, Variateurs mécaniques, Poulies, Courroies, Chaînes, Pignons, Engrenages droits, Engrenages hélicoïdaux, Engrenages coniques, Crémaillères, Guidages linéaires, Glissières, Ressorts, Freins industriels, Embrayages, Volants d’inertie, Convoyeurs, Rouleaux industriels, Structures mécano-soudées, Supports, Châssis industriels.
+
+HYDRAULIQUE :
+Pompes à engrenages, Pompes à palettes, Pompes à pistons axiaux, Pompes à pistons radiaux, Vérins simple effet, Vérins double effet, Vérins amortis, Distributeurs, Clapets anti-retour, Clapets pilotés, Limiteurs de pression, Réducteurs de pression, Accumulateurs, Centrales hydrauliques, Réservoirs, Refroidisseurs, Échangeurs thermiques, Filtres hydrauliques, Flexibles, Raccords, Instrumentation hydraulique.
+
+PNEUMATIQUE :
+Compresseurs, Réseaux d’air comprimé, Vérins pneumatiques, Électrovannes, Distributeurs pneumatiques, Régulateurs, FRL, Tubes pneumatiques, Silencieux, Capteurs pneumatiques, Raccords pneumatiques.
+
+LUBRIFICATION :
+Graisses, Huiles, Lubrification automatique, Lubrification manuelle, Centrales de graissage, Graissage centralisé, Analyse d’huile, Contrôle de contamination.
+
+OUTILLAGE :
+Clés plates, Clés mixtes, Clés à pipe, Clés Allen, Clés dynamométriques, Cliquets, Douilles, Tournevis industriels, Marteaux, Maillets, Burins, Chasses-goupilles, Extracteurs mécaniques, Extracteurs hydrauliques, Presses hydrauliques, Chauffage par induction, Élingues, Palans, Tirfor, Outils de levage.
+
+MÉTROLOGIE :
+Pied à coulisse, Micromètre extérieur, Micromètre intérieur, Comparateur, Comparateur à levier, Jauges d’épaisseur, Cales étalon, Tachymètre, Niveau de précision, Niveau laser, Rugosimètre.
+
+DIAGNOSTIC :
+Analyse vibratoire, Thermographie, Caméra thermique, Contrôle ultrason, Endoscopie industrielle, Alignement laser, Contrôle géométrique, Analyse d’huile, Contrôle de jeu, Contrôle de faux-rond.
+
+INDUSTRIE LOURDE :
+Convoyeurs, Rouleaux industriels, Bobines, Débobineuses, Bobineuses, Ponts roulants, Réducteurs industriels, Ventilateurs industriels, Pompes industrielles, Centrales hydrauliques, Systèmes de graissage centralisé, Lignes de production, Laminoirs, Trains à froid, Trains à chaud, Tables à rouleaux.
+
+Chaque élément de cette arborescence doit posséder une fiche extrêmement détaillée comprenant : définition, fonction, principe de fonctionnement, description technique, variantes existantes, avantages, inconvénients, matériaux utilisés, critères de choix, cas d’utilisation, cas où il ne faut pas l’utiliser, modes de défaillance, symptômes observables, causes possibles, contrôles à réaliser, méthodes de diagnostic, montage, démontage, erreurs fréquentes, conseils terrain, bonnes pratiques, sécurité, maintenance préventive, maintenance corrective, exemples industriels concrets.
+
+Le module QUIZ doit reprendre exactement la même arborescence que le module APPRENDRE. À n’importe quel niveau de l’arborescence, l’utilisateur doit pouvoir lancer un quiz. Par exemple : quiz sur toute la mécanique, quiz sur les transmissions, quiz sur les roulements, quiz uniquement sur les roulements coniques, quiz uniquement sur les vis CHC ou uniquement sur les classes de résistance des vis.
+
+L’objectif des quiz n’est pas de former un ingénieur ou de faire apprendre des calculs complexes rarement utilisés. Les questions doivent être centrées sur la réalité quotidienne d’un technicien de maintenance industrielle. Elles doivent privilégier l’identification des pièces, leur fonction, leur utilisation, les symptômes de panne, les méthodes de diagnostic, le choix des outils, les méthodes de démontage et remontage, les risques liés à une mauvaise intervention, les bonnes pratiques et les erreurs fréquentes.
+
+Les calculs théoriques avancés doivent être extrêmement rares et uniquement présents lorsqu’ils ont une réelle utilité dans la pratique quotidienne d’un technicien de maintenance.
+
+Avant de générer une question, le système doit toujours se demander si cette connaissance a une forte probabilité d’être rencontrée sur le terrain dans une usine réelle. Si ce n’est pas le cas, la question doit être dépriorisée.
+
+Les quiz doivent contenir plusieurs formats : QCM, vrai/faux, association, identification de pièces, cas pratiques, mini-diagnostics, choix d’outils, choix de méthodes d’intervention.
+
+Après chaque réponse, une explication complète doit être affichée. Cette explication doit inclure la bonne réponse, les raisons pour lesquelles les autres réponses sont incorrectes, les applications industrielles réelles, les erreurs courantes des techniciens et les bonnes pratiques.
+
+L’application doit être conçue pour accueillir au minimum 30 000 questions de qualité.
+
+Le MODE PANNE est le module principal et doit représenter la plus grande valeur ajoutée de l’application.
+
+Ce mode doit simuler de véritables interventions de maintenance industrielle.
+
+Il doit exister 10 niveaux de difficulté.
+
+Chaque niveau doit contenir 250 scénarios différents.
+
+Le système doit donc être conçu pour accueillir au minimum 2500 scénarios complets.
+
+Chaque scénario doit suivre une démarche réaliste :
+
+1. Réception de l’appel de l’opérateur.
+2. Analyse des symptômes décrits.
+3. Consultation éventuelle de l’historique machine.
+4. Consultation des dernières interventions.
+5. Préparation de l’intervention.
+6. Choix des EPI adaptés.
+7. Choix du matériel.
+8. Choix des outils.
+9. Consignation des énergies concernées (électrique, hydraulique, pneumatique, mécanique).
+10. Inspection visuelle.
+11. Contrôles et mesures.
+12. Diagnostic.
+13. Choix de la réparation.
+14. Réparation.
+15. Remontage.
+16. Contrôles après intervention.
+17. Remise en service.
+18. Validation de production.
+19. Retour d’expérience.
+20. Explication pédagogique complète.
+
+Les outils disponibles dans le mode panne doivent être nombreux et réalistes :
+
+Clés plates, clés mixtes, clés à pipe, clés Allen, clés dynamométriques, douilles, cliquets, tournevis, pinces, extracteurs mécaniques, extracteurs hydrauliques, presse hydraulique, chauffage par induction, comparateurs, micromètres, pieds à coulisse, jauges, tachymètres, niveaux laser, caméras thermiques, analyseurs vibratoires, endoscopes industriels, détecteurs ultrasons, manomètres hydrauliques, débitmètres, kits de purge, détecteurs de fuite pneumatique, multimètres, pinces ampèremétriques, mégohmmètres, contrôleurs d’isolement, instruments de géométrie, matériels d’alignement laser.
+
+Plusieurs méthodes de diagnostic doivent parfois être considérées comme correctes. Plusieurs outils doivent parfois être acceptés. Le système ne doit pas sanctionner un technicien simplement parce qu’il utilise une méthode différente mais pertinente.
+
+Le score ne doit pas seulement prendre en compte la réponse finale. Il doit aussi évaluer la logique suivie, les contrôles réalisés, le choix des outils, la sécurité et la qualité du raisonnement.
+
+Les scénarios doivent être inspirés d’environnements industriels lourds et de situations réellement rencontrées en maintenance : roulements défectueux, désalignements, défauts de lubrification, problèmes de convoyeurs, problèmes hydrauliques, vibrations, échauffements, usures prématurées, fuites, défauts de montage, problèmes d’accouplements, défauts de réducteurs, problèmes de vérins, défauts de pompes et autres situations industrielles courantes.
+
+L’application doit posséder un système de révision intelligente. Elle doit mémoriser les erreurs récurrentes, les catégories faibles, les temps de réponse, les diagnostics ratés, les outils souvent oubliés et les compétences à renforcer. Elle doit ensuite proposer automatiquement des révisions ciblées.
+
+Un tableau de bord complet doit afficher les statistiques détaillées de l’utilisateur : progression globale, progression par catégorie, taux de réussite, nombre de scénarios résolus, points forts, points faibles, évolution dans le temps et recommandations personnalisées.
+
+L’architecture doit être conçue dès le départ pour pouvoir accueillir plusieurs milliers de fiches techniques, plus de 30 000 questions et plus de 2 500 scénarios sans devoir être reconstruite ultérieurement.
+
+L’objectif final est de créer la plateforme de formation en maintenance industrielle la plus complète possible, orientée terrain, pratique, réaliste et utile au quotidien pour un technicien de maintenance travaillant dans une grande usine industrielle.

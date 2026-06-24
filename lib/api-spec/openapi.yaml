@@ -1,22 +1,33 @@
 openapi: 3.1.0
 info:
-  # Do not change the title, if the title changes, the import paths will be broken
   title: Api
   version: 0.1.0
-  description: API specification
+  description: FormTech Industrie - API de formation maintenance industrielle
 servers:
   - url: /api
     description: Base API path
 tags:
   - name: health
     description: Health operations
+  - name: categories
+    description: Arborescence des catégories
+  - name: sheets
+    description: Fiches techniques
+  - name: quiz
+    description: Module Quiz
+  - name: scenarios
+    description: Mode Panne
+  - name: progress
+    description: Progression utilisateur
+  - name: dashboard
+    description: Tableau de bord
+
 paths:
   /healthz:
     get:
       operationId: healthCheck
       tags: [health]
       summary: Health check
-      description: Returns server health status
       responses:
         "200":
           description: Healthy
@@ -24,6 +35,428 @@ paths:
             application/json:
               schema:
                 $ref: "#/components/schemas/HealthStatus"
+
+  /categories:
+    get:
+      operationId: getCategories
+      tags: [categories]
+      summary: Récupérer toutes les catégories racines avec leurs enfants
+      parameters:
+        - name: parentId
+          in: query
+          required: false
+          schema:
+            type: ["integer", "null"]
+        - name: module
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [apprendre, quiz, panne]
+      responses:
+        "200":
+          description: Liste des catégories
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Category"
+
+  /categories/{id}:
+    get:
+      operationId: getCategory
+      tags: [categories]
+      summary: Récupérer une catégorie avec ses enfants et stats
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Catégorie avec enfants
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CategoryDetail"
+        "404":
+          description: Non trouvé
+
+  /categories/search:
+    get:
+      operationId: searchCategories
+      tags: [categories]
+      summary: Rechercher dans les catégories
+      parameters:
+        - name: q
+          in: query
+          required: true
+          schema:
+            type: string
+      responses:
+        "200":
+          description: Résultats de recherche
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Category"
+
+  /sheets/{categoryId}:
+    get:
+      operationId: getSheet
+      tags: [sheets]
+      summary: Récupérer la fiche technique d'une catégorie
+      parameters:
+        - name: categoryId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Fiche technique
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/TechnicalSheet"
+        "404":
+          description: Non trouvée
+
+  /quiz/questions:
+    get:
+      operationId: getQuizQuestions
+      tags: [quiz]
+      summary: Récupérer des questions de quiz
+      parameters:
+        - name: categoryId
+          in: query
+          required: false
+          schema:
+            type: ["integer", "null"]
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 10
+        - name: format
+          in: query
+          required: false
+          schema:
+            type: string
+            enum: [qcm, vrai_faux, association, identification, cas_pratique, diagnostic, outil, methode]
+      responses:
+        "200":
+          description: Questions
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/QuizQuestion"
+
+  /quiz/sessions:
+    post:
+      operationId: createQuizSession
+      tags: [quiz]
+      summary: Démarrer une session de quiz
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QuizSessionInput"
+      responses:
+        "201":
+          description: Session créée
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuizSession"
+
+  /quiz/sessions/{id}:
+    get:
+      operationId: getQuizSession
+      tags: [quiz]
+      summary: Récupérer une session de quiz
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuizSession"
+
+  /quiz/sessions/{id}/answer:
+    post:
+      operationId: submitQuizAnswer
+      tags: [quiz]
+      summary: Soumettre une réponse
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/QuizAnswerInput"
+      responses:
+        "200":
+          description: Résultat de la réponse
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuizAnswerResult"
+
+  /quiz/sessions/{id}/complete:
+    post:
+      operationId: completeQuizSession
+      tags: [quiz]
+      summary: Terminer une session de quiz
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Résumé de la session
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/QuizSessionSummary"
+
+  /scenarios:
+    get:
+      operationId: getScenarios
+      tags: [scenarios]
+      summary: Récupérer les scénarios du mode panne
+      parameters:
+        - name: level
+          in: query
+          required: false
+          schema:
+            type: ["integer", "null"]
+        - name: categoryId
+          in: query
+          required: false
+          schema:
+            type: ["integer", "null"]
+        - name: limit
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 20
+        - name: offset
+          in: query
+          required: false
+          schema:
+            type: integer
+            default: 0
+      responses:
+        "200":
+          description: Liste des scénarios
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Scenario"
+
+  /scenarios/{id}:
+    get:
+      operationId: getScenario
+      tags: [scenarios]
+      summary: Récupérer un scénario complet
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Scénario complet
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScenarioDetail"
+        "404":
+          description: Non trouvé
+
+  /scenarios/{id}/start:
+    post:
+      operationId: startScenarioSession
+      tags: [scenarios]
+      summary: Démarrer une session de scénario
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "201":
+          description: Session démarrée
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScenarioSession"
+
+  /scenario-sessions/{id}:
+    get:
+      operationId: getScenarioSession
+      tags: [scenarios]
+      summary: Récupérer une session de scénario
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Session de scénario
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScenarioSession"
+
+  /scenario-sessions/{id}/step:
+    post:
+      operationId: submitScenarioStep
+      tags: [scenarios]
+      summary: Soumettre une action pour une étape du scénario
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: "#/components/schemas/ScenarioStepInput"
+      responses:
+        "200":
+          description: Résultat de l'étape
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScenarioStepResult"
+
+  /scenario-sessions/{id}/complete:
+    post:
+      operationId: completeScenarioSession
+      tags: [scenarios]
+      summary: Terminer une session de scénario
+      parameters:
+        - name: id
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Résumé final du scénario
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/ScenarioResult"
+
+  /progress:
+    get:
+      operationId: getProgress
+      tags: [progress]
+      summary: Récupérer la progression globale
+      responses:
+        "200":
+          description: Progression
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/UserProgress"
+
+  /progress/category/{categoryId}:
+    get:
+      operationId: getCategoryProgress
+      tags: [progress]
+      summary: Récupérer la progression par catégorie
+      parameters:
+        - name: categoryId
+          in: path
+          required: true
+          schema:
+            type: integer
+      responses:
+        "200":
+          description: Progression par catégorie
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/CategoryProgress"
+
+  /dashboard:
+    get:
+      operationId: getDashboard
+      tags: [dashboard]
+      summary: Récupérer les statistiques du tableau de bord
+      responses:
+        "200":
+          description: Données du tableau de bord
+          content:
+            application/json:
+              schema:
+                $ref: "#/components/schemas/DashboardData"
+
+  /recommendations:
+    get:
+      operationId: getRecommendations
+      tags: [dashboard]
+      summary: Récupérer les recommandations personnalisées
+      responses:
+        "200":
+          description: Recommandations
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/Recommendation"
+
+  /weak-points:
+    get:
+      operationId: getWeakPoints
+      tags: [dashboard]
+      summary: Récupérer les points faibles de l'utilisateur
+      responses:
+        "200":
+          description: Points faibles
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: "#/components/schemas/WeakPoint"
+
 components:
   schemas:
     HealthStatus:
@@ -34,3 +467,702 @@ components:
       required:
         - status
 
+    Category:
+      type: object
+      required: [id, name, slug, level, parentId, icon, questionCount, scenarioCount, hasSheet, childrenCount]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        slug:
+          type: string
+        description:
+          type: ["string", "null"]
+        level:
+          type: integer
+        parentId:
+          type: ["integer", "null"]
+        icon:
+          type: string
+        color:
+          type: ["string", "null"]
+        questionCount:
+          type: integer
+        scenarioCount:
+          type: integer
+        hasSheet:
+          type: boolean
+        childrenCount:
+          type: integer
+        children:
+          type: array
+          items:
+            $ref: "#/components/schemas/Category"
+
+    CategoryDetail:
+      type: object
+      required: [id, name, slug, level, parentId, icon, questionCount, scenarioCount, hasSheet, childrenCount, children, breadcrumb]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+        slug:
+          type: string
+        description:
+          type: ["string", "null"]
+        level:
+          type: integer
+        parentId:
+          type: ["integer", "null"]
+        icon:
+          type: string
+        color:
+          type: ["string", "null"]
+        questionCount:
+          type: integer
+        scenarioCount:
+          type: integer
+        hasSheet:
+          type: boolean
+        childrenCount:
+          type: integer
+        children:
+          type: array
+          items:
+            $ref: "#/components/schemas/Category"
+        breadcrumb:
+          type: array
+          items:
+            $ref: "#/components/schemas/BreadcrumbItem"
+
+    BreadcrumbItem:
+      type: object
+      required: [id, name]
+      properties:
+        id:
+          type: integer
+        name:
+          type: string
+
+    TechnicalSheet:
+      type: object
+      required: [id, categoryId, categoryName, definition, function, principle, technicalDescription, variants, advantages, disadvantages, materials, selectionCriteria, useCases, nonUseCases, failureModes, symptoms, causes, diagnosticMethods, installation, dismounting, commonErrors, maintenanceFrequency, standards, safetyNotes]
+      properties:
+        id:
+          type: integer
+        categoryId:
+          type: integer
+        categoryName:
+          type: string
+        definition:
+          type: string
+        function:
+          type: string
+        principle:
+          type: string
+        technicalDescription:
+          type: string
+        variants:
+          type: string
+        advantages:
+          type: string
+        disadvantages:
+          type: string
+        materials:
+          type: string
+        selectionCriteria:
+          type: string
+        useCases:
+          type: string
+        nonUseCases:
+          type: string
+        failureModes:
+          type: string
+        symptoms:
+          type: string
+        causes:
+          type: string
+        diagnosticMethods:
+          type: string
+        installation:
+          type: string
+        dismounting:
+          type: string
+        commonErrors:
+          type: string
+        maintenanceFrequency:
+          type: string
+        standards:
+          type: string
+        safetyNotes:
+          type: string
+
+    QuizQuestion:
+      type: object
+      required: [id, categoryId, categoryName, format, question, options, correctAnswer, explanation, difficulty, tags]
+      properties:
+        id:
+          type: integer
+        categoryId:
+          type: integer
+        categoryName:
+          type: string
+        format:
+          type: string
+          enum: [qcm, vrai_faux, association, identification, cas_pratique, diagnostic, outil, methode]
+        question:
+          type: string
+        options:
+          type: array
+          items:
+            type: string
+        correctAnswer:
+          type: ["integer", "null"]
+        correctAnswers:
+          type: array
+          items:
+            type: integer
+        correctBool:
+          type: ["boolean", "null"]
+        explanation:
+          type: string
+        wrongExplanations:
+          type: array
+          items:
+            type: string
+        industrialApplication:
+          type: ["string", "null"]
+        commonErrors:
+          type: ["string", "null"]
+        bestPractices:
+          type: ["string", "null"]
+        difficulty:
+          type: integer
+        tags:
+          type: array
+          items:
+            type: string
+
+    QuizSessionInput:
+      type: object
+      required: [categoryId, questionCount]
+      properties:
+        categoryId:
+          type: ["integer", "null"]
+        questionCount:
+          type: integer
+        format:
+          type: ["string", "null"]
+        difficulty:
+          type: ["integer", "null"]
+
+    QuizSession:
+      type: object
+      required: [id, categoryId, status, questions, currentQuestionIndex, score, totalQuestions, startedAt]
+      properties:
+        id:
+          type: integer
+        categoryId:
+          type: ["integer", "null"]
+        status:
+          type: string
+          enum: [active, completed]
+        questions:
+          type: array
+          items:
+            $ref: "#/components/schemas/QuizQuestion"
+        currentQuestionIndex:
+          type: integer
+        score:
+          type: integer
+        totalQuestions:
+          type: integer
+        startedAt:
+          type: string
+
+    QuizAnswerInput:
+      type: object
+      required: [questionId, answerIndex]
+      properties:
+        questionId:
+          type: integer
+        answerIndex:
+          type: ["integer", "null"]
+        answerBool:
+          type: ["boolean", "null"]
+        timeSpentSeconds:
+          type: integer
+
+    QuizAnswerResult:
+      type: object
+      required: [isCorrect, correctAnswer, explanation, nextQuestionIndex, sessionComplete]
+      properties:
+        isCorrect:
+          type: boolean
+        correctAnswer:
+          type: ["integer", "null"]
+        correctBool:
+          type: ["boolean", "null"]
+        explanation:
+          type: string
+        wrongExplanations:
+          type: array
+          items:
+            type: string
+        industrialApplication:
+          type: ["string", "null"]
+        commonErrors:
+          type: ["string", "null"]
+        bestPractices:
+          type: ["string", "null"]
+        nextQuestionIndex:
+          type: integer
+        sessionComplete:
+          type: boolean
+        currentScore:
+          type: integer
+
+    QuizSessionSummary:
+      type: object
+      required: [sessionId, score, totalQuestions, percentage, timeSpentSeconds, correctAnswers, incorrectAnswers, categoryPerformance]
+      properties:
+        sessionId:
+          type: integer
+        score:
+          type: integer
+        totalQuestions:
+          type: integer
+        percentage:
+          type: number
+        timeSpentSeconds:
+          type: integer
+        correctAnswers:
+          type: integer
+        incorrectAnswers:
+          type: integer
+        categoryPerformance:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategoryPerf"
+
+    CategoryPerf:
+      type: object
+      required: [categoryId, categoryName, correct, total]
+      properties:
+        categoryId:
+          type: integer
+        categoryName:
+          type: string
+        correct:
+          type: integer
+        total:
+          type: integer
+
+    Scenario:
+      type: object
+      required: [id, title, level, environment, machine, symptom, categoryId, categoryName, estimatedMinutes, completionRate]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        level:
+          type: integer
+        environment:
+          type: string
+        machine:
+          type: string
+        symptom:
+          type: string
+        categoryId:
+          type: integer
+        categoryName:
+          type: string
+        estimatedMinutes:
+          type: integer
+        completionRate:
+          type: number
+        tags:
+          type: array
+          items:
+            type: string
+
+    ScenarioDetail:
+      type: object
+      required: [id, title, level, environment, machine, operatorCall, symptom, machineHistory, lastInterventions, categoryId, categoryName, estimatedMinutes, steps, availableTools, availableEpi, availableMeasurements]
+      properties:
+        id:
+          type: integer
+        title:
+          type: string
+        level:
+          type: integer
+        environment:
+          type: string
+        machine:
+          type: string
+        operatorCall:
+          type: string
+        symptom:
+          type: string
+        machineHistory:
+          type: string
+        lastInterventions:
+          type: string
+        categoryId:
+          type: integer
+        categoryName:
+          type: string
+        estimatedMinutes:
+          type: integer
+        availableTools:
+          type: array
+          items:
+            type: string
+        availableEpi:
+          type: array
+          items:
+            type: string
+        availableMeasurements:
+          type: array
+          items:
+            type: string
+        steps:
+          type: array
+          items:
+            $ref: "#/components/schemas/ScenarioStep"
+
+    ScenarioStep:
+      type: object
+      required: [stepNumber, title, description, type, options, correctOptions, isMultipleValid, hint]
+      properties:
+        stepNumber:
+          type: integer
+        title:
+          type: string
+        description:
+          type: string
+        type:
+          type: string
+        options:
+          type: array
+          items:
+            type: string
+        correctOptions:
+          type: array
+          items:
+            type: integer
+        isMultipleValid:
+          type: boolean
+        hint:
+          type: string
+        explanation:
+          type: ["string", "null"]
+        scoreWeight:
+          type: number
+
+    ScenarioSession:
+      type: object
+      required: [id, scenarioId, scenarioTitle, status, currentStep, totalSteps, score, maxScore, startedAt, actions]
+      properties:
+        id:
+          type: integer
+        scenarioId:
+          type: integer
+        scenarioTitle:
+          type: string
+        status:
+          type: string
+          enum: [active, completed]
+        currentStep:
+          type: integer
+        totalSteps:
+          type: integer
+        score:
+          type: integer
+        maxScore:
+          type: integer
+        startedAt:
+          type: string
+        actions:
+          type: array
+          items:
+            $ref: "#/components/schemas/SessionAction"
+
+    SessionAction:
+      type: object
+      required: [stepNumber, chosenOptions, isCorrect, scoreEarned, timestamp]
+      properties:
+        stepNumber:
+          type: integer
+        chosenOptions:
+          type: array
+          items:
+            type: integer
+        isCorrect:
+          type: boolean
+        scoreEarned:
+          type: number
+        feedback:
+          type: ["string", "null"]
+        timestamp:
+          type: string
+
+    ScenarioStepInput:
+      type: object
+      required: [stepNumber, chosenOptions]
+      properties:
+        stepNumber:
+          type: integer
+        chosenOptions:
+          type: array
+          items:
+            type: integer
+        timeSpentSeconds:
+          type: integer
+
+    ScenarioStepResult:
+      type: object
+      required: [isCorrect, isPartiallyCorrect, scoreEarned, feedback, nextStep, sessionComplete]
+      properties:
+        isCorrect:
+          type: boolean
+        isPartiallyCorrect:
+          type: boolean
+        scoreEarned:
+          type: number
+        feedback:
+          type: string
+        explanation:
+          type: ["string", "null"]
+        hint:
+          type: ["string", "null"]
+        nextStep:
+          type: integer
+        sessionComplete:
+          type: boolean
+        currentScore:
+          type: integer
+
+    ScenarioResult:
+      type: object
+      required: [sessionId, scenarioTitle, level, score, maxScore, percentage, grade, timeSpentSeconds, stepsCompleted, safetyScore, logicScore, toolsScore, pedagogicalExplanation]
+      properties:
+        sessionId:
+          type: integer
+        scenarioTitle:
+          type: string
+        level:
+          type: integer
+        score:
+          type: integer
+        maxScore:
+          type: integer
+        percentage:
+          type: number
+        grade:
+          type: string
+        timeSpentSeconds:
+          type: integer
+        stepsCompleted:
+          type: integer
+        safetyScore:
+          type: number
+        logicScore:
+          type: number
+        toolsScore:
+          type: number
+        pedagogicalExplanation:
+          type: string
+        improvementAreas:
+          type: array
+          items:
+            type: string
+
+    UserProgress:
+      type: object
+      required: [totalQuizSessions, totalQuestionsAnswered, correctAnswers, overallPercentage, totalScenariosSolved, totalTimeSpentMinutes, currentStreak, bestStreak, categoriesProgress, recentActivity]
+      properties:
+        totalQuizSessions:
+          type: integer
+        totalQuestionsAnswered:
+          type: integer
+        correctAnswers:
+          type: integer
+        overallPercentage:
+          type: number
+        totalScenariosSolved:
+          type: integer
+        totalTimeSpentMinutes:
+          type: integer
+        currentStreak:
+          type: integer
+        bestStreak:
+          type: integer
+        categoriesProgress:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategoryProgress"
+        recentActivity:
+          type: array
+          items:
+            $ref: "#/components/schemas/ActivityItem"
+
+    CategoryProgress:
+      type: object
+      required: [categoryId, categoryName, questionsAnswered, correctAnswers, percentage, lastActivity]
+      properties:
+        categoryId:
+          type: integer
+        categoryName:
+          type: string
+        questionsAnswered:
+          type: integer
+        correctAnswers:
+          type: integer
+        percentage:
+          type: number
+        lastActivity:
+          type: ["string", "null"]
+
+    ActivityItem:
+      type: object
+      required: [type, description, date, score]
+      properties:
+        type:
+          type: string
+          enum: [quiz, scenario]
+        description:
+          type: string
+        date:
+          type: string
+        score:
+          type: number
+
+    DashboardData:
+      type: object
+      required: [totalQuestions, totalScenarios, totalCategories, userStats, categoryBreakdown, weeklyActivity, levelProgress]
+      properties:
+        totalQuestions:
+          type: integer
+        totalScenarios:
+          type: integer
+        totalCategories:
+          type: integer
+        userStats:
+          $ref: "#/components/schemas/UserStats"
+        categoryBreakdown:
+          type: array
+          items:
+            $ref: "#/components/schemas/CategoryBreakdown"
+        weeklyActivity:
+          type: array
+          items:
+            $ref: "#/components/schemas/DayActivity"
+        levelProgress:
+          type: array
+          items:
+            $ref: "#/components/schemas/LevelProgress"
+
+    UserStats:
+      type: object
+      required: [questionsAnswered, correctRate, scenariosSolved, averageScore, timeSpentHours, streak]
+      properties:
+        questionsAnswered:
+          type: integer
+        correctRate:
+          type: number
+        scenariosSolved:
+          type: integer
+        averageScore:
+          type: number
+        timeSpentHours:
+          type: number
+        streak:
+          type: integer
+
+    CategoryBreakdown:
+      type: object
+      required: [categoryId, name, icon, color, questionsTotal, scenariosTotal, questionsAnswered, correctRate]
+      properties:
+        categoryId:
+          type: integer
+        name:
+          type: string
+        icon:
+          type: string
+        color:
+          type: string
+        questionsTotal:
+          type: integer
+        scenariosTotal:
+          type: integer
+        questionsAnswered:
+          type: integer
+        correctRate:
+          type: number
+
+    DayActivity:
+      type: object
+      required: [date, questionsAnswered, scenariosSolved, minutesSpent]
+      properties:
+        date:
+          type: string
+        questionsAnswered:
+          type: integer
+        scenariosSolved:
+          type: integer
+        minutesSpent:
+          type: integer
+
+    LevelProgress:
+      type: object
+      required: [level, scenariosTotal, scenariosSolved, averageScore]
+      properties:
+        level:
+          type: integer
+        scenariosTotal:
+          type: integer
+        scenariosSolved:
+          type: integer
+        averageScore:
+          type: number
+
+    Recommendation:
+      type: object
+      required: [id, type, title, description, priority, categoryId, categoryName, actionLabel]
+      properties:
+        id:
+          type: integer
+        type:
+          type: string
+          enum: [weak_category, unseen_topic, revision, scenario_practice]
+        title:
+          type: string
+        description:
+          type: string
+        priority:
+          type: integer
+        categoryId:
+          type: integer
+        categoryName:
+          type: string
+        actionLabel:
+          type: string
+
+    WeakPoint:
+      type: object
+      required: [categoryId, categoryName, errorRate, questionsAttempted, lastError]
+      properties:
+        categoryId:
+          type: integer
+        categoryName:
+          type: string
+        errorRate:
+          type: number
+        questionsAttempted:
+          type: integer
+        lastError:
+          type: ["string", "null"]
