@@ -1,14 +1,40 @@
-import { db } from "./index";
+import { db, pool } from "./index";
 import {
   categoriesTable,
   technicalSheetsTable,
   questionsTable,
   scenariosTable,
   scenarioStepsTable,
+  quizAnswersTable,
+  quizSessionsTable,
+  scenarioActionsTable,
+  scenarioSessionsTable,
 } from "./schema";
+import { eq } from "drizzle-orm";
+
+async function getCatId(slug: string): Promise<number> {
+  const rows = await db.select({ id: categoriesTable.id }).from(categoriesTable).where(eq(categoriesTable.slug, slug)).limit(1);
+  if (!rows[0]) throw new Error(`Category slug not found: ${slug}`);
+  return rows[0].id;
+}
 
 async function main() {
   console.log("🌱 Début du seed FormTech Industrie...");
+
+  // ==========================================
+  // CLEANUP - vider les tables dans l'ordre correct
+  // ==========================================
+  console.log("🧹 Nettoyage des données existantes...");
+  await db.delete(scenarioActionsTable);
+  await db.delete(scenarioSessionsTable);
+  await db.delete(quizAnswersTable);
+  await db.delete(quizSessionsTable);
+  await db.delete(scenarioStepsTable);
+  await db.delete(scenariosTable);
+  await db.delete(questionsTable);
+  await db.delete(technicalSheetsTable);
+  await db.delete(categoriesTable);
+  console.log("✅ Tables vidées");
 
   // ==========================================
   // CATEGORIES
@@ -180,7 +206,7 @@ async function main() {
       safetyNotes: "Réservoir sous pression = danger explosif — soupape de sécurité obligatoire et vérifiée annuellement. Ne jamais souder sur un réservoir sans le vider et le dégazer. Risque d'injection d'air comprimé sous pression dans la peau = urgence vitale. Consigner électriquement et dépressuriser avant toute intervention.",
     },
     {
-      categoryId: subById["roulements-billes"],
+      categoryId: sub2ById["roulements-billes"],
       definition: "Le roulement à billes est le type de roulement le plus répandu. Il utilise des billes en acier chromé comme éléments roulants, permettant de supporter des charges radiales modérées et des charges axiales dans les deux sens.",
       function: "Permettre la rotation à grande vitesse avec des frottements minimaux. Supporte des charges radiales et axiales bidirectionnelles. Idéal pour les applications à grande vitesse et charge modérée.",
       principle: "Les billes roulent dans des gorges circulaires (chemins de roulement) usinées dans les bagues intérieure et extérieure. Le contact est ponctuel, ce qui explique la bonne aptitude à la grande vitesse mais la capacité de charge limitée par rapport aux roulements à rouleaux.",
